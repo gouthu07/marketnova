@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="MarketNova - Stock Details"/>
+  <title>MarketNova - Stock Details</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#080c18;--bg2:#0d1225;--card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--cyan:#00d4ff;--purple:#7c3aed;--green:#00ff88;--red:#ff4757;--text:#e2e8f0;--muted:#64748b;--tr:all 0.3s cubic-bezier(.4,0,.2,1)}
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Space Grotesk',sans-serif}
+    html,body{height:100%}
+    body{background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow-x:hidden}
+    body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 60%,rgba(124,58,237,.07) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(0,212,255,.05) 0%,transparent 50%);pointer-events:none;z-index:0}
+    .container{max-width:1200px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+    .navbar{background:rgba(8,12,24,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1000;padding:16px 0}
+    .navbar-container{display:flex;justify-content:space-between;align-items:center}
+    .logo{font-size:22px;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .nav-links{display:flex;gap:8px;align-items:center}
+    .nav-link{color:var(--muted);text-decoration:none;font-weight:500;padding:8px 16px;border-radius:8px;transition:var(--tr);font-size:14px}
+    .nav-link:hover{color:var(--cyan);background:rgba(0,212,255,.08)}.nav-link.active{color:var(--cyan)}
+    .mobile-menu-btn{display:none;background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer}
+    .notification-container{position:fixed;top:80px;left:0;right:0;z-index:2000;display:flex;justify-content:center;pointer-events:none}
+    .notification{background:rgba(13,18,37,.95);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:12px;padding:16px 24px;max-width:500px;width:90%;pointer-events:auto}
+    .success-message{color:var(--green);font-weight:600;display:flex;align-items:center;gap:10px}
+    .success-message::before{content:"\f058";font-family:"Font Awesome 6 Free";font-weight:900}
+    .error-message{color:var(--red);font-weight:600;display:flex;align-items:center;gap:10px}
+    .error-message::before{content:"\f057";font-family:"Font Awesome 6 Free";font-weight:900}
+    .main-content-wrapper{flex:1 0 auto;padding:40px 0}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+    .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;animation:fadeUp .6s ease}
+    .detail-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px}
+    .info-header{margin-bottom:24px}
+    .info-note{background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.15);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--muted);display:flex;align-items:flex-start;gap:10px;margin-bottom:24px}
+    .info-note i{color:var(--cyan);margin-top:1px}
+    .stock-ticker-badge{font-size:32px;font-weight:700;color:var(--cyan);margin-bottom:4px}
+    .company-name{font-size:18px;color:var(--muted);margin-bottom:16px}
+    .stock-price-big{font-size:48px;font-weight:700;margin-bottom:8px}
+    .stock-change-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:100px;font-size:14px;font-weight:600;margin-bottom:24px}
+    .pos{background:rgba(0,255,136,.1);color:var(--green);border:1px solid rgba(0,255,136,.2)}
+    .neg{background:rgba(255,71,87,.1);color:var(--red);border:1px solid rgba(255,71,87,.2)}
+    .stock-details-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+    .detail-item{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:16px}
+    .detail-item-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+    .detail-item-value{font-size:17px;font-weight:600}
+    /* Purchase Form */
+    .purchase-title{font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px;color:var(--cyan);margin-bottom:24px}
+    .form-group{margin-bottom:20px}
+    .form-label{display:block;margin-bottom:8px;font-weight:500;font-size:14px;color:#94a3b8}
+    .form-control{width:100%;padding:12px 16px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:10px;font-size:15px;color:var(--text);transition:var(--tr);outline:none;font-family:'Space Grotesk',sans-serif}
+    .form-control:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,212,255,.1)}
+    .form-control::placeholder{color:var(--muted)}
+    .form-hint{font-size:12px;color:var(--muted);margin-top:6px}
+    .summary-box{background:rgba(0,212,255,.04);border:1px solid rgba(0,212,255,.12);border-radius:12px;padding:16px;margin-bottom:20px;display:none}
+    .summary-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
+    .summary-row:last-child{border-bottom:none;font-size:17px;font-weight:700;color:var(--cyan)}
+    .summary-row span:first-child{color:var(--muted)}
+    .btn{width:100%;padding:13px 24px;border:none;border-radius:10px;font-weight:600;cursor:pointer;transition:var(--tr);font-size:15px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:'Space Grotesk',sans-serif}
+    .btn-primary{background:linear-gradient(135deg,var(--cyan),var(--purple));color:#fff}
+    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,212,255,.35)}
+    .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+    .btn-back{background:var(--card);border:1px solid var(--border);color:var(--muted);margin-top:12px}
+    .btn-back:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-2px)}
+    footer{background:var(--bg2);border-top:1px solid var(--border);padding:24px 0;flex-shrink:0;text-align:center;color:var(--muted);font-size:13px}
+    @media(max-width:900px){.detail-grid{grid-template-columns:1fr}}
+    @media(max-width:768px){
+      .nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(8,12,24,.98);backdrop-filter:blur(20px);flex-direction:column;padding:20px;border-bottom:1px solid var(--border);z-index:1000}
+      .nav-links.active{display:flex}.mobile-menu-btn{display:block}
+    }
+  </style>
+</head>
+<body>
+  <div class="notification-container" th:if="${session.pass != null || session.fail != null}">
+    <div class="notification">
+      <h3 class="success-message" th:if="${session.pass != null}" th:text="${session.pass}"></h3>
+      <h3 class="error-message" th:if="${session.fail != null}" th:text="${session.fail}"></h3>
+      <span th:text="${@stockServiceImpl.removeMessage()}"></span>
+    </div>
+  </div>
+  <nav class="navbar" id="navbar">
+    <div class="container navbar-container">
+      <a href="/" class="logo"><i class="fas fa-bolt"></i> MarketNova</a>
+      <button class="mobile-menu-btn" id="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+      <div class="nav-links" id="nav-links">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/view-stocks" class="nav-link active">Stocks</a>
+        <a href="/wallet" class="nav-link">Wallet</a>
+        <a href="/portfolio" class="nav-link">Portfolio</a>
+        <a href="/logout" class="nav-link">Logout</a>
+      </div>
+    </div>
+  </nav>
+  <div class="main-content-wrapper">
+    <div class="container">
+      <div class="detail-grid">
+        <div class="detail-card">
+          <div class="info-note"><i class="fas fa-info-circle"></i> Prices are updated in real-time. Review all details carefully before confirming your purchase.</div>
+          <div class="stock-ticker-badge" th:text="${stock.ticker}"></div>
+          <div class="company-name" th:text="${stock.companyName}"></div>
+          <div class="stock-price-big" th:text="'₹' + ${#numbers.formatDecimal(stock.price,0,'COMMA',2,'POINT')}"></div>
+          <div th:class="${stock.changes >= 0 ? 'stock-change-badge pos' : 'stock-change-badge neg'}">
+            <i th:class="${stock.changes >= 0 ? 'fas fa-arrow-up' : 'fas fa-arrow-down'}"></i>
+            <span th:text="${stock.changes >= 0 ? '+' + stock.changes + '%' : stock.changes + '%'}"></span>
+          </div>
+          <div class="stock-details-row">
+            <div class="detail-item">
+              <div class="detail-item-label">Volume</div>
+              <div class="detail-item-value" th:text="${#numbers.formatInteger(stock.quantity,1,'COMMA')} + ' shares'"></div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-item-label">Change %</div>
+              <div th:class="${stock.changes >= 0 ? 'detail-item-value' : 'detail-item-value'}"
+                   th:style="${stock.changes >= 0 ? 'color:var(--green)' : 'color:var(--red)'}"
+                   th:text="${stock.changes} + '%'"></div>
+            </div>
+          </div>
+          <a href="/view-stocks" class="btn btn-back"><i class="fas fa-arrow-left"></i> Back to Stocks</a>
+        </div>
+        <div class="detail-card">
+          <div class="purchase-title"><i class="fas fa-bolt"></i> Purchase Shares</div>
+          <form action="/buy-stock" method="post" id="purchase-form">
+            <div class="form-group">
+              <label class="form-label" for="quantity">Number of Shares</label>
+              <input type="number" id="quantity" class="form-control" name="quantity" placeholder="Enter quantity" min="1" th:max="${stock.quantity}" required/>
+              <input type="hidden" name="ticker" th:value="${stock.ticker}"/>
+              <div class="form-hint">Max available: <span th:text="${#numbers.formatInteger(stock.quantity,1,'COMMA')}"></span> shares</div>
+            </div>
+            <div class="summary-box" id="summary-box">
+              <div class="summary-row"><span>Price per Share</span><span th:text="'₹' + ${#numbers.formatDecimal(stock.price,0,'COMMA',2,'POINT')}"></span></div>
+              <div class="summary-row"><span>Shares Selected</span><span id="s-qty">0</span></div>
+              <div class="summary-row"><span>Total Cost</span><span id="s-total">₹0.00</span></div>
+            </div>
+            <button type="submit" class="btn btn-primary" id="buy-btn" disabled><i class="fas fa-bolt"></i> Buy Now</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><div class="container">&copy; 2025 MarketNova. All rights reserved.</div></footer>
+  <script th:inline="javascript">
+    const stockPrice = [[${stock.price}]];
+    const maxQty = [[${stock.quantity}]];
+    const mm=document.getElementById("mobile-menu-btn"),nl=document.getElementById("nav-links");
+    mm.addEventListener("click",()=>{nl.classList.toggle("active");mm.querySelector("i").className=nl.classList.contains("active")?"fas fa-times":"fas fa-bars"});
+    const nc=document.querySelector(".notification-container");
+    if(nc)setTimeout(()=>{nc.style.cssText="opacity:0;transform:translateY(-20px);transition:all .5s ease";setTimeout(()=>nc.style.display="none",500)},3000);
+    const qtyInput=document.getElementById("quantity"),summaryBox=document.getElementById("summary-box"),sQty=document.getElementById("s-qty"),sTotal=document.getElementById("s-total"),buyBtn=document.getElementById("buy-btn");
+    qtyInput.addEventListener("input",function(){
+      const q=parseInt(this.value)||0;
+      if(q>0&&q<=maxQty){
+        summaryBox.style.display="block";sQty.textContent=q.toLocaleString();sTotal.textContent="₹"+(q*stockPrice).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+        buyBtn.disabled=false;this.style.borderColor="rgba(255,255,255,.08)";
+      }else{summaryBox.style.display="none";buyBtn.disabled=true;this.style.borderColor=q>maxQty?"var(--red)":"rgba(255,255,255,.08)"}
+    });
+    document.getElementById("purchase-form").addEventListener("submit",()=>{buyBtn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Processing...';buyBtn.disabled=true});
+  </script>
+</body>
+</html>

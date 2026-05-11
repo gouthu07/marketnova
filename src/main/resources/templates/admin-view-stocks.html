@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="MarketNova - Admin Manage Stocks"/>
+  <title>MarketNova - Manage Stocks</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#080c18;--bg2:#0d1225;--card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--cyan:#00d4ff;--purple:#7c3aed;--green:#00ff88;--red:#ff4757;--text:#e2e8f0;--muted:#64748b;--tr:all 0.3s cubic-bezier(.4,0,.2,1)}
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Space Grotesk',sans-serif}
+    html,body{height:100%}
+    body{background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow-x:hidden}
+    body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 60%,rgba(124,58,237,.07) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(0,212,255,.05) 0%,transparent 50%);pointer-events:none;z-index:0}
+    .container{max-width:1300px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+    .navbar{background:rgba(8,12,24,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1000;padding:16px 0}
+    .navbar-container{display:flex;justify-content:space-between;align-items:center}
+    .logo{font-size:22px;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .nav-links{display:flex;gap:8px;align-items:center}
+    .nav-link{color:var(--muted);text-decoration:none;font-weight:500;padding:8px 16px;border-radius:8px;transition:var(--tr);font-size:14px}
+    .nav-link:hover{color:var(--cyan);background:rgba(0,212,255,.08)}
+    .mobile-menu-btn{display:none;background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer}
+    .main-content-wrapper{flex:1 0 auto;padding:40px 0}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+    .page-header{margin-bottom:32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;animation:fadeUp .6s ease}
+    .page-title{font-size:30px;font-weight:700;display:flex;align-items:center;gap:12px}
+    .page-title i{color:var(--red)}
+    .admin-badge{padding:5px 14px;background:rgba(255,71,87,.1);border:1px solid rgba(255,71,87,.2);border-radius:100px;font-size:12px;color:var(--red);text-transform:uppercase;letter-spacing:1px}
+    .stocks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;animation:fadeUp .6s ease .1s both}
+    .stock-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;transition:var(--tr);position:relative;overflow:hidden}
+    .stock-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--purple));opacity:0;transition:var(--tr)}
+    .stock-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.4);border-color:rgba(255,71,87,.2)}
+    .stock-card:hover::before{opacity:1}
+    .stock-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+    .stock-ticker{font-size:20px;font-weight:700;color:var(--cyan)}
+    .stock-change{padding:4px 10px;border-radius:100px;font-size:12px;font-weight:600}
+    .change-pos{background:rgba(0,255,136,.1);color:var(--green);border:1px solid rgba(0,255,136,.2)}
+    .change-neg{background:rgba(255,71,87,.1);color:var(--red);border:1px solid rgba(255,71,87,.2)}
+    .stock-company{font-size:14px;color:var(--muted);margin-bottom:12px}
+    .stock-price{font-size:26px;font-weight:700;margin-bottom:6px}
+    .stock-volume{font-size:12px;color:var(--muted);margin-bottom:20px}
+    .btn-delete{width:100%;padding:11px;background:rgba(255,71,87,.1);border:1px solid rgba(255,71,87,.25);border-radius:10px;color:var(--red);font-weight:600;cursor:pointer;transition:var(--tr);font-size:14px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Space Grotesk',sans-serif}
+    .btn-delete:hover{background:rgba(255,71,87,.2);transform:translateY(-1px);box-shadow:0 4px 16px rgba(255,71,87,.2)}
+    .btn-back{padding:12px 24px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--muted);font-weight:600;cursor:pointer;transition:var(--tr);font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;margin-top:32px;font-family:'Space Grotesk',sans-serif}
+    .btn-back:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-2px)}
+    footer{background:var(--bg2);border-top:1px solid var(--border);padding:24px 0;flex-shrink:0;text-align:center;color:var(--muted);font-size:13px}
+    @media(max-width:768px){
+      .nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(8,12,24,.98);backdrop-filter:blur(20px);flex-direction:column;padding:20px;border-bottom:1px solid var(--border);z-index:1000}
+      .nav-links.active{display:flex}.mobile-menu-btn{display:block}
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="container navbar-container">
+      <a href="/" class="logo"><i class="fas fa-bolt"></i> MarketNova</a>
+      <button class="mobile-menu-btn" id="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+      <div class="nav-links" id="nav-links">
+        <a href="/" class="nav-link">Dashboard</a>
+        <a href="/add-stock" class="nav-link">Add Stock</a>
+        <a href="/overview" class="nav-link">Overview</a>
+        <a href="/logout" class="nav-link">Logout</a>
+      </div>
+    </div>
+  </nav>
+  <div class="main-content-wrapper">
+    <div class="container">
+      <div class="page-header">
+        <div class="page-title"><i class="fas fa-cogs"></i> Manage Stocks</div>
+        <div class="admin-badge"><i class="fas fa-crown"></i> Admin Panel</div>
+      </div>
+      <div class="stocks-grid">
+        <div class="stock-card" th:each="stock : ${stocks}">
+          <div class="stock-header">
+            <div class="stock-ticker" th:text="${stock.ticker}"></div>
+            <div th:class="${stock.changes >= 0 ? 'stock-change change-pos' : 'stock-change change-neg'}"
+                 th:text="${stock.changes >= 0 ? '+' + stock.changes + '%' : stock.changes + '%'}"></div>
+          </div>
+          <div class="stock-company" th:text="${stock.companyName}"></div>
+          <div class="stock-price" th:text="'₹' + ${#numbers.formatDecimal(stock.price,0,'COMMA',2,'POINT')}"></div>
+          <div class="stock-volume">Volume: <span th:text="${stock.quantity}"></span> shares</div>
+          <a th:href="'/delete-stock/' + ${stock.ticker}" class="btn-delete"
+             onclick="return confirm('Delete this stock permanently?')">
+            <i class="fas fa-trash"></i> Delete Stock
+          </a>
+        </div>
+      </div>
+      <a href="/" class="btn-back"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+    </div>
+  </div>
+  <footer><div class="container">&copy; 2025 MarketNova. All rights reserved.</div></footer>
+  <script>
+    const mm=document.getElementById("mobile-menu-btn"),nl=document.getElementById("nav-links");
+    mm.addEventListener("click",()=>{nl.classList.toggle("active");mm.querySelector("i").className=nl.classList.contains("active")?"fas fa-times":"fas fa-bars"});
+  </script>
+</body>
+</html>

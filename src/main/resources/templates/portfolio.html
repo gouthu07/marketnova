@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="MarketNova - Your Portfolio"/>
+  <title>MarketNova - Portfolio</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#080c18;--bg2:#0d1225;--card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--cyan:#00d4ff;--purple:#7c3aed;--green:#00ff88;--red:#ff4757;--text:#e2e8f0;--muted:#64748b;--tr:all 0.3s cubic-bezier(.4,0,.2,1)}
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Space Grotesk',sans-serif}
+    html,body{height:100%}
+    body{background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow-x:hidden}
+    body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 10% 50%,rgba(124,58,237,.07) 0%,transparent 50%),radial-gradient(ellipse at 90% 20%,rgba(0,212,255,.05) 0%,transparent 50%);pointer-events:none;z-index:0}
+    .container{max-width:1300px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+    .navbar{background:rgba(8,12,24,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1000;padding:16px 0}
+    .navbar-container{display:flex;justify-content:space-between;align-items:center}
+    .logo{font-size:22px;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .nav-links{display:flex;gap:8px;align-items:center}
+    .nav-link{color:var(--muted);text-decoration:none;font-weight:500;padding:8px 16px;border-radius:8px;transition:var(--tr);font-size:14px}
+    .nav-link:hover{color:var(--cyan);background:rgba(0,212,255,.08)}.nav-link.active{color:var(--cyan)}
+    .mobile-menu-btn{display:none;background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer}
+    .notification-container{position:fixed;top:80px;left:0;right:0;z-index:2000;display:flex;justify-content:center;pointer-events:none}
+    .notification{background:rgba(13,18,37,.95);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:12px;padding:16px 24px;max-width:500px;width:90%;pointer-events:auto}
+    .success-message{color:var(--green);font-weight:600;display:flex;align-items:center;gap:10px}
+    .success-message::before{content:"\f058";font-family:"Font Awesome 6 Free";font-weight:900}
+    .error-message{color:var(--red);font-weight:600;display:flex;align-items:center;gap:10px}
+    .error-message::before{content:"\f057";font-family:"Font Awesome 6 Free";font-weight:900}
+    .main-content-wrapper{flex:1 0 auto;padding:40px 0}
+    .page-header{margin-bottom:32px;animation:fadeUp .6s ease}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+    .page-title{font-size:32px;font-weight:700;display:flex;align-items:center;gap:12px;margin-bottom:6px}
+    .page-title i{color:var(--purple)}
+    .page-sub{font-size:14px;color:var(--muted)}
+    /* Summary Cards */
+    .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:32px;animation:fadeUp .6s ease .1s both}
+    .summary-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center;transition:var(--tr)}
+    .summary-card:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+    .summary-card.invested{border-color:rgba(0,212,255,.2)}
+    .summary-card.current{border-color:rgba(0,255,136,.2)}
+    .summary-card.pnl{border-color:rgba(124,58,237,.2)}
+    .summary-icon{font-size:28px;margin-bottom:12px}
+    .invested .summary-icon{color:var(--cyan)}
+    .current .summary-icon{color:var(--green)}
+    .pnl .summary-icon{color:var(--purple)}
+    .summary-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+    .summary-value{font-size:26px;font-weight:700}
+    .invested .summary-value{color:var(--cyan)}
+    .current .summary-value{color:var(--green)}
+    .profit{color:var(--green)}.loss{color:var(--red)}
+    .pct{font-size:13px;margin-top:4px}
+    /* Table */
+    .table-wrap{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;animation:fadeUp .6s ease .2s both}
+    .table-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;font-weight:600;color:var(--cyan)}
+    table{width:100%;border-collapse:collapse}
+    thead tr{background:rgba(124,58,237,.1)}
+    th{padding:14px 16px;text-align:left;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+    td{padding:16px;border-bottom:1px solid var(--border);font-size:14px}
+    tbody tr:last-child td{border-bottom:none}
+    tbody tr{transition:var(--tr)}
+    tbody tr:hover{background:rgba(255,255,255,.03)}
+    .ticker{font-weight:700;color:var(--cyan);font-size:15px}
+    .company{color:var(--muted)}
+    .qty{color:var(--purple);font-weight:600}
+    .price{font-weight:600}
+    .gain-pos{color:var(--green);font-weight:600}
+    .gain-neg{color:var(--red);font-weight:600}
+    /* Buttons */
+    .btn{padding:8px 16px;border:none;border-radius:8px;font-weight:600;cursor:pointer;transition:var(--tr);font-size:13px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:'Space Grotesk',sans-serif}
+    .btn-sell{background:rgba(255,71,87,.1);border:1px solid rgba(255,71,87,.25);color:var(--red)}
+    .btn-sell:hover{background:rgba(255,71,87,.2);transform:translateY(-1px)}
+    .btn-back{background:var(--card);border:1px solid var(--border);color:var(--muted);margin-top:24px;padding:12px 24px}
+    .btn-back:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-2px)}
+    /* Empty State */
+    .empty{text-align:center;padding:80px 20px;color:var(--muted)}
+    .empty-icon{font-size:64px;color:rgba(255,255,255,.1);margin-bottom:20px}
+    .empty-title{font-size:20px;font-weight:600;color:var(--text);margin-bottom:8px}
+    .empty-sub{font-size:14px;margin-bottom:28px}
+    .btn-browse{background:linear-gradient(135deg,var(--cyan),var(--purple));color:#fff;padding:12px 28px;border:none;border-radius:10px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;transition:var(--tr)}
+    .btn-browse:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,212,255,.3)}
+    footer{background:var(--bg2);border-top:1px solid var(--border);padding:24px 0;flex-shrink:0;text-align:center;color:var(--muted);font-size:13px}
+    .overflow-x{overflow-x:auto}
+    @media(max-width:768px){
+      .nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(8,12,24,.98);backdrop-filter:blur(20px);flex-direction:column;padding:20px;border-bottom:1px solid var(--border);z-index:1000}
+      .nav-links.active{display:flex}.mobile-menu-btn{display:block}
+      th,td{padding:10px 12px;font-size:12px}
+      .summary-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="notification-container" th:if="${session.pass != null || session.fail != null}">
+    <div class="notification">
+      <h3 class="success-message" th:if="${session.pass != null}" th:text="${session.pass}"></h3>
+      <h3 class="error-message" th:if="${session.fail != null}" th:text="${session.fail}"></h3>
+      <span th:text="${@stockServiceImpl.removeMessage()}"></span>
+    </div>
+  </div>
+  <nav class="navbar" id="navbar">
+    <div class="container navbar-container">
+      <a href="/" class="logo"><i class="fas fa-bolt"></i> MarketNova</a>
+      <button class="mobile-menu-btn" id="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+      <div class="nav-links" id="nav-links">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/view-stocks" class="nav-link">Stocks</a>
+        <a href="/wallet" class="nav-link">Wallet</a>
+        <a href="/portfolio" class="nav-link active">Portfolio</a>
+        <a href="/logout" class="nav-link">Logout</a>
+      </div>
+    </div>
+  </nav>
+  <div class="main-content-wrapper">
+    <div class="container">
+      <div class="page-header">
+        <div class="page-title"><i class="fas fa-briefcase"></i> My Portfolio</div>
+        <div class="page-sub">Track your investments and monitor performance in real-time</div>
+      </div>
+      <div th:if="${!transactions.isEmpty()}">
+        <div class="summary-grid">
+          <div class="summary-card invested">
+            <div class="summary-icon"><i class="fas fa-money-bill-wave"></i></div>
+            <div class="summary-label">Total Invested</div>
+            <div class="summary-value" th:text="'₹' + ${#numbers.formatDecimal(totalInvested,0,'COMMA',2,'POINT')}"></div>
+          </div>
+          <div class="summary-card current">
+            <div class="summary-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="summary-label">Current Value</div>
+            <div class="summary-value" th:text="'₹' + ${#numbers.formatDecimal(currentValue,0,'COMMA',2,'POINT')}"></div>
+          </div>
+          <div class="summary-card pnl">
+            <div class="summary-icon">
+              <i th:class="${currentValue >= totalInvested ? 'fas fa-arrow-trend-up' : 'fas fa-arrow-trend-down'}"></i>
+            </div>
+            <div class="summary-label">Profit / Loss</div>
+            <div th:class="${currentValue >= totalInvested ? 'summary-value profit' : 'summary-value loss'}"
+                 th:text="${currentValue >= totalInvested ? '+₹' + #numbers.formatDecimal(currentValue - totalInvested,0,'COMMA',2,'POINT') : '-₹' + #numbers.formatDecimal(totalInvested - currentValue,0,'COMMA',2,'POINT')}">
+            </div>
+            <div th:class="${currentValue >= totalInvested ? 'pct profit' : 'pct loss'}"
+                 th:text="${totalInvested > 0 ? (currentValue >= totalInvested ? '(+' + #numbers.formatDecimal((currentValue - totalInvested)*100/totalInvested,1,2) + '%)' : '(-' + #numbers.formatDecimal((totalInvested - currentValue)*100/totalInvested,1,2) + '%)') : ''}">
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header"><i class="fas fa-table"></i> Holdings</div>
+          <div class="overflow-x">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticker</th><th>Company</th><th>Qty</th>
+                  <th>Avg Buy Price</th><th>Current Price</th>
+                  <th>Invested</th><th>Current Value</th><th>Gain/Loss</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="t : ${transactions}">
+                  <td class="ticker" th:text="${@stockRepository.findById(t.stock_ticker).get().ticker}"></td>
+                  <td class="company" th:text="${@stockRepository.findById(t.stock_ticker).get().companyName}"></td>
+                  <td class="qty" th:text="${t.quantity}"></td>
+                  <td class="price" th:text="'₹' + ${#numbers.formatDecimal(t.price,0,'COMMA',2,'POINT')}"></td>
+                  <td class="price" th:text="'₹' + ${#numbers.formatDecimal(@stockRepository.findById(t.stock_ticker).get().price,0,'COMMA',2,'POINT')}"></td>
+                  <td th:text="'₹' + ${#numbers.formatDecimal(t.price*t.quantity,0,'COMMA',2,'POINT')}"></td>
+                  <td th:text="'₹' + ${#numbers.formatDecimal(@stockRepository.findById(t.stock_ticker).get().price*t.quantity,0,'COMMA',2,'POINT')}"></td>
+                  <td th:class="${@stockRepository.findById(t.stock_ticker).get().price*t.quantity >= t.price*t.quantity ? 'gain-pos' : 'gain-neg'}"
+                      th:text="${@stockRepository.findById(t.stock_ticker).get().price*t.quantity >= t.price*t.quantity ?
+                        '+₹' + #numbers.formatDecimal(@stockRepository.findById(t.stock_ticker).get().price*t.quantity - t.price*t.quantity,0,'COMMA',2,'POINT') :
+                        '-₹' + #numbers.formatDecimal(t.price*t.quantity - @stockRepository.findById(t.stock_ticker).get().price*t.quantity,0,'COMMA',2,'POINT')}">
+                  </td>
+                  <td>
+                    <a th:href="'/sell/' + ${@stockRepository.findById(t.stock_ticker).get().ticker}" class="btn btn-sell">
+                      <i class="fas fa-money-bill-wave"></i> Sell
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div th:if="${transactions.isEmpty()}" class="empty">
+        <div class="empty-icon"><i class="fas fa-briefcase"></i></div>
+        <div class="empty-title">Your portfolio is empty</div>
+        <div class="empty-sub">Start investing to see your stocks here</div>
+        <a href="/view-stocks" class="btn-browse"><i class="fas fa-chart-line"></i> Browse Stocks</a>
+      </div>
+      <a href="/" class="btn btn-back"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+    </div>
+  </div>
+  <footer><div class="container">&copy; 2025 MarketNova. All rights reserved.</div></footer>
+  <script>
+    const mm=document.getElementById("mobile-menu-btn"),nl=document.getElementById("nav-links");
+    mm.addEventListener("click",()=>{nl.classList.toggle("active");mm.querySelector("i").className=nl.classList.contains("active")?"fas fa-times":"fas fa-bars"});
+    const nc=document.querySelector(".notification-container");
+    if(nc)setTimeout(()=>{nc.style.cssText="opacity:0;transform:translateY(-20px);transition:all .5s ease";setTimeout(()=>nc.style.display="none",500)},3000);
+  </script>
+</body>
+</html>
